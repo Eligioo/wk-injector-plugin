@@ -3,6 +3,10 @@ export interface InjectorPlugin {
   injectScript(options: {
     script: string;
     injectionTime?: 'atDocumentStart' | 'atDocumentEnd';
+    /**
+     * If true, inject into main frame only.
+     * If false (default), inject into iframes only, NOT the main frame.
+     */
     forMainFrameOnly?: boolean;
     executeImmediately?: boolean;
   }): Promise<{ success: boolean }>;

@@ -14,15 +14,33 @@ import WebKit
         forMainFrameOnly: Bool,
         executeImmediately: Bool
     ) -> Bool {
+        // Wrap the script to only execute in iframes, not the main frame
+        let wrappedScript: String
+        if forMainFrameOnly {
+            // If forMainFrameOnly is true, use the script as-is for main frame
+            wrappedScript = script
+        } else {
+            // If forMainFrameOnly is false, skip execution in main frame
+            // This script will only run in iframes, not in the top-level frame
+            wrappedScript = """
+            (function() {
+                // Only execute if we're NOT in the main frame (i.e., we're in an iframe)
+                if (window.self !== window.top) {
+                    \(script)
+                }
+            })();
+            """
+        }
+
         let userScript = WKUserScript(
-            source: script,
+            source: wrappedScript,
             injectionTime: injectionTime,
-            forMainFrameOnly: forMainFrameOnly
+            forMainFrameOnly: false  // Always false to allow injection into all frames
         )
 
         webView.configuration.userContentController.addUserScript(userScript)
 
-        print("Script injected successfully at \(injectionTime == .atDocumentStart ? "document start" : "document end"), forMainFrameOnly: \(forMainFrameOnly)")
+        print("Script injected successfully at \(injectionTime == .atDocumentStart ? "document start" : "document end"), iframes only: \(!forMainFrameOnly)")
 
         // If executeImmediately is true, also run the script now
         if executeImmediately {
@@ -36,14 +54,10 @@ import WebKit
                     }
                 }
             } else {
-                // Execute in all frames (main frame and iframes)
-                // We'll use a wrapper script that executes in all frames
-                let allFramesScript = """
+                // Execute only in iframes, not main frame
+                let iframesOnlyScript = """
                 (function() {
-                    // Execute in main frame
-                    \(script)
-
-                    // Execute in all iframes
+                    // Execute in all iframes only
                     const iframes = document.querySelectorAll('iframe');
                     iframes.forEach((iframe, index) => {
                         try {
@@ -58,11 +72,11 @@ import WebKit
                 })();
                 """
 
-                webView.evaluateJavaScript(allFramesScript) { result, error in
+                webView.evaluateJavaScript(iframesOnlyScript) { result, error in
                     if let error = error {
-                        print("Error executing script immediately in all frames: \(error)")
+                        print("Error executing script immediately in iframes: \(error)")
                     } else {
-                        print("Script executed immediately in all frames with result: \(String(describing: result))")
+                        print("Script executed immediately in iframes with result: \(String(describing: result))")
                     }
                 }
             }
