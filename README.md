@@ -14,6 +14,8 @@ npx cap sync
 <docgen-index>
 
 * [`echo(...)`](#echo)
+* [`injectScript(...)`](#injectscript)
+* [`executeScript(...)`](#executescript)
 
 </docgen-index>
 
@@ -31,6 +33,36 @@ echo(options: { value: string; }) => Promise<{ value: string; }>
 | **`options`** | <code>{ value: string; }</code> |
 
 **Returns:** <code>Promise&lt;{ value: string; }&gt;</code>
+
+--------------------
+
+
+### injectScript(...)
+
+```typescript
+injectScript(options: { script: string; injectionTime?: 'atDocumentStart' | 'atDocumentEnd'; forMainFrameOnly?: boolean; executeImmediately?: boolean; }) => Promise<{ success: boolean; }>
+```
+
+| Param         | Type                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`options`** | <code>{ script: string; injectionTime?: 'atDocumentStart' \| 'atDocumentEnd'; forMainFrameOnly?: boolean; executeImmediately?: boolean; }</code> |
+
+**Returns:** <code>Promise&lt;{ success: boolean; }&gt;</code>
+
+--------------------
+
+
+### executeScript(...)
+
+```typescript
+executeScript(options: { script: string; }) => Promise<{ success: boolean; result?: string; }>
+```
+
+| Param         | Type                             |
+| ------------- | -------------------------------- |
+| **`options`** | <code>{ script: string; }</code> |
+
+**Returns:** <code>Promise&lt;{ success: boolean; result?: string; }&gt;</code>
 
 --------------------
 
